@@ -33,6 +33,7 @@ header :focus-visible{outline-color:#fff;outline-offset:-3px}
 <input id="q" type="search" placeholder="Search a condition, drug or lab" aria-label="Search conditions" autocomplete="off">
 <nav id="tabs" aria-label="Organ systems"></nav></div></header>
 <style>
+#up{background:var(--hotbg)}#up .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:8px}
 main{padding-block:16px 60px}
 #list ul{list-style:none;margin:0;padding:0}
 #list li button{width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 4px}
@@ -66,7 +67,20 @@ section ul{margin:0;padding-left:20px}section li{margin-bottom:8px;max-width:68c
 .ord button::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--link)}
 .ord i{margin-inline-start:auto;font-style:normal;font-size:14px;color:var(--link);flex:none}
 .er{display:flex;gap:6px;align-items:flex-start;margin-bottom:6px}
-.er textarea,.ttl,#newsec input{flex:1;width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;line-height:1.4;resize:none;field-sizing:content;display:block}
+.er [contenteditable],.ttl,#newsec input{flex:1;width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;line-height:1.4;resize:none;field-sizing:content;display:block}
+.er [contenteditable]{white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.fb{font-weight:700}.fi{font-style:italic}.fu{text-decoration:underline}
+.hy,.hg,.hp,.hb{border-radius:3px;padding-inline:2px}
+.hy{background:light-dark(#ffec80,#5e4c00)}.hg{background:light-dark(#bdf0c4,#14502a)}.hp{background:light-dark(#ffd0e2,#6a2145)}.hb{background:light-dark(#c4e2ff,#194a78)}
+.cr{color:light-dark(#b3200b,#ff9b8a)}.cb{color:light-dark(#1f3fbf,#a9bbff)}.cg{color:light-dark(#17682f,#83dd9a)}.co{color:light-dark(#964600,#ffb45e)}.cp{color:light-dark(#7a2a9e,#dcaaf5)}
+body.editing #jump{position:static}
+.bar{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;margin-bottom:6px;border-bottom:1px solid var(--line)}.now .bar{background:var(--hotbg)}
+.bar div{display:flex;gap:4px}.bar div+div{margin-top:6px}
+.bar button{flex:1;max-width:64px;border:0;border-radius:8px;background:var(--wash);color:var(--ink);padding:0;font-size:18px}
+.bar button[aria-pressed=true],.bar button[aria-expanded=true]{background:var(--blue);color:#fff}
+.bar button[aria-expanded=true] span{color:inherit}
+.bar button svg{width:22px;height:22px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bar .sw{font-weight:700;border:1px solid var(--line);background:var(--bg)}.bar .sw span{padding:3px 8px;border-radius:4px}.bar .none{font-size:14px;font-weight:400}
 .er button{flex:none;width:44px;border:0;border-radius:8px;background:var(--wash);padding:0}
 .er svg{width:20px;height:20px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .ttl{margin-bottom:10px;font-weight:700}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -75,6 +89,7 @@ section ul{margin:0;padding-left:20px}section li{margin-bottom:8px;max-width:68c
 @media(max-width:899px){body.open #list,body:not(.open) #item{display:none}}
 @media(min-width:900px){main{display:grid;grid-template-columns:320px minmax(0,1fr);gap:40px;align-items:start}#back{display:none}#tabs{flex-wrap:wrap}}
 </style>
+<div id="up" role="status" hidden><div class="wrap"><span>A new version is ready.</span><button class="btn" id="upb">Update now</button></div></div>
 <main class="wrap">
 <div id="list"><ul id="rows"></ul>
 <div class="foot"><button class="btn" id="addb">Add a condition</button><button class="btn" id="exp">Copy all my notes</button></div>
@@ -409,7 +424,14 @@ const META=['custom','at','dirty','base','gone','x'];
 const keys=m=>Object.keys(m).filter(k=>!META.includes(k)&&typeof m[k]==='string');
 const has=id=>{const m=mine[id];return m&&(m.x?.length||keys(m).some(k=>m[k]))};
 // A section is saved as text, one bullet per line. On a built-in section '' means "use the original" and '\n' means "emptied by the user".
-const split=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const split=s=>String(s||'').split('\n').map(x=>x.trim()).filter(x=>plain(x).trim());
+// Formatting lives inside the text as private-use marks: U+E001 + key turns a style on, U+E002 + key turns it off.
+const ON='\uE001',OFF='\uE002',KEYS=['b','i','u','hy','hg','hp','hb','cr','cb','cg','co','cp'],ch=k=>String.fromCharCode(0xE010+KEYS.indexOf(k));
+const plain=s=>String(s||'').replace(/[\uE001\uE002][\uE010-\uE01F]|[\uE000-\uE01F]/g,'');
+function runs(s){const st=new Set,o=[];for(const p of String(s).split(/([\uE001\uE002][\uE010-\uE01F])/)){const k=KEYS[p.charCodeAt(1)-0xE010];if(p[0]===ON&&k)st.add(k);else if(p[0]===OFF&&k)st.delete(k);else{const t=plain(p);if(t)o.push([t,KEYS.filter(k=>st.has(k))])}}return o}
+function pack(R){let s='',st=[];for(const[t,f]of R){for(const k of st)if(!f.includes(k))s+=OFF+ch(k);for(const k of f)if(!st.includes(k))s+=ON+ch(k);s+=t;st=f}return s+st.map(k=>OFF+ch(k)).join('')}
+const rich=s=>runs(s).map(([t,f])=>f.length?`<span class="${f.map(k=>k.length<2?'f'+k:k).join(' ')}">${E(t)}</span>`:E(t)).join('');
+const uniq=a=>a.filter((x,i)=>a.findIndex(y=>plain(y)===plain(x))===i);
 const orig=(c,k)=>['now','w','t','c','d'].includes(k)&&!c.custom?c[k]:null;
 const items=(c,k)=>{const v=(mine[c.id]||{})[k];return v?split(v):orig(c,k)||[]};
 const status=t=>$('status').textContent=t;
@@ -419,7 +441,7 @@ function list(){
   const words=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);
   let r=all();
   if(words.length){
-    r=r.map(c=>{const n=(c.n+' '+(c.a||'')).toLowerCase(),m=mine[c.id]||{},f=[n,SYS[c.s],c.src,...['now','w','t','c','d'].flatMap(k=>items(c,k)),...keys(m).map(k=>m[k]),...(m.x||[]).map(x=>x.h)].join(' ').toLowerCase();
+    r=r.map(c=>{const n=(c.n+' '+(c.a||'')).toLowerCase(),m=mine[c.id]||{},f=[n,SYS[c.s],c.src,...['now','w','t','c','d'].flatMap(k=>items(c,k)),...keys(m).map(k=>m[k]),...(m.x||[]).map(x=>x.h)].map(plain).join(' ').toLowerCase();
       return{c,k:words.every(w=>n.includes(w))?(c.n.toLowerCase().includes(words[0])?3:2):words.every(w=>f.includes(w))?1:0}}).filter(x=>x.k).sort((a,b)=>b.k-a.k).map(x=>x.c);
   }else if(tab>=0)r=r.filter(c=>c.s===tab);
   $('rows').innerHTML=r.map(c=>`<li><button data-c="${E(c.id)}" ${c.id===cur?'aria-current="true"':''}><b>${E(c.n)}</b><span>${SYS[c.s]}${has(c.id)?' · edited by you':''}${c.custom?' · added by you':''}</span></button></li>`).join('')||'<li><p style="padding:16px 4px">Nothing matches. Try a shorter word, or add it below.</p></li>';
@@ -432,31 +454,72 @@ let editing=null,hist=[];
 const C=()=>all().find(x=>x.id===cur);
 const secs=c=>[...(c.custom?CU:G),...((mine[c.id]||{}).x||[]).map(x=>[x.i,x.h]),...MY];
 const own=k=>k.startsWith('x-');
-const rowH=(t,i)=>`<div class="er"><textarea rows="1" id="b${i}" aria-label="Bullet">${E(t)}</textarea><button data-up aria-label="Move up">${UP}</button><button data-rm aria-label="Delete bullet">${X}</button></div>`;
+const raw=s=>runs(s).map(([t,f])=>{let x=E(t);const c=f.filter(k=>PAL[k]);if(c.length)x=`<span style="${c.map(k=>(k[0]==='h'?'background-color:':'color:')+PAL[k][+dark()]).join(';')}">${x}</span>`;for(const k of['u','i','b'])if(f.includes(k))x=`<${k}>${x}</${k}>`;return x}).join('');
+const rowH=(t,i)=>`<div class="er"><div contenteditable="true" role="textbox" id="b${i}" aria-label="Bullet">${raw(t)}</div><button data-up aria-label="Move up">${UP}</button><button data-rm aria-label="Delete bullet">${X}</button></div>`;
+const HL=[['hy','Yellow'],['hg','Green'],['hp','Pink'],['hb','Blue']],TC=[['cr','Red'],['cb','Blue'],['cg','Green'],['co','Orange'],['cp','Purple']];
+const sw=(a,w)=>a.map(([k,n])=>`<button class="sw" data-fmt="${k}" aria-label="${n} ${w}"><span class="${k}">A</span></button>`).join('')+`<button class="sw none" data-fmt="${w==='highlight'?'h':'c'}">None</button>`;
+const BAR=`<div class="bar" role="toolbar" aria-label="Formatting"><div><button data-fmt="b" aria-label="Bold"><b>B</b></button><button data-fmt="i" aria-label="Italic"><i>I</i></button><button data-fmt="u" aria-label="Underline"><u>U</u></button><button data-pal="h" aria-expanded="false" aria-label="Highlight color"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l-3-3 9-9 5 5-9 9zM9 15l-4 1 1-4M4 21h16"/></svg></button><button data-pal="c" aria-expanded="false" aria-label="Text color"><span class="cr" style="border-bottom:3px solid;font-weight:700">A</span></button><button data-fmt="x" aria-label="Clear formatting"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h13M11 5l-2 13M14 14l6 6M20 14l-6 6"/></svg></button></div><div data-row="h" hidden>${sw(HL,'highlight')}</div><div data-row="c" hidden>${sw(TC,'text')}</div></div>`;
 function body(c,k,h,p){
   const it=items(c,k),o=orig(c,k),ch=o&&!!(mine[c.id]||{})[k];
-  if(editing===k)return`<div class="hd"><h3>${E(h)}</h3><button data-done>Done</button></div>${own(k)?`<input class="ttl" id="ttl" maxlength="60" aria-label="Section title" value="${E(h)}">`:''}<div id="ed">${(it.length?it:['']).map(rowH).join('')}</div><div class="row"><button class="btn" data-new>Add bullet</button><button class="btn" data-undo>Undo</button>${ch?'<button class="btn" data-reset>Restore original</button>':''}${own(k)?'<button class="btn" data-dropsec>Delete section</button>':''}</div>`;
-  const tk=(ticks[c.id]||[]).map(x=>typeof x==='number'?(o||[])[x]:x),you=x=>o&&!o.includes(x)?' <span class="yours">yours</span>':'';
+  if(editing===k)return`<div class="hd"><h3>${E(h)}</h3><button data-done>Done</button></div>${own(k)?`<input class="ttl" id="ttl" maxlength="60" aria-label="Section title" value="${E(h)}">`:''}<p class="hint">Select words to format them. With nothing selected, the style applies to what you type next.</p>${BAR}<div id="ed">${(it.length?it:['']).map(rowH).join('')}</div><div class="row"><button class="btn" data-new>Add bullet</button><button class="btn" data-undo>Undo</button>${ch?'<button class="btn" data-reset>Restore original</button>':''}${own(k)?'<button class="btn" data-dropsec>Delete section</button>':''}</div>`;
+  const tk=(ticks[c.id]||[]).map(x=>typeof x==='number'?(o||[])[x]:x),you=x=>o&&!o.includes(plain(x))?' <span class="yours">yours</span>':'';
   let l='';
-  if(k==='w')l=`<ul class="chk">${it.map((x,i)=>`<li><label><input type="checkbox" id="w${i}" data-tick="${E(x)}" ${tk.includes(x)?'checked':''}><span>${E(x)}${you(x)}</span></label></li>`).join('')}</ul>`;
-  else if(k==='epic'||k==='cprs')l=`<ul class="ord">${it.map(x=>`<li><button data-copy="${E(x)}"><span>${E(x)}</span><i>Copy</i></button></li>`).join('')}</ul>`;
-  else l=`<ul>${it.map(x=>`<li>${E(x)}${you(x)}</li>`).join('')}</ul>`;
+  if(k==='w')l=`<ul class="chk">${it.map((x,i)=>`<li><label><input type="checkbox" id="w${i}" data-tick="${E(plain(x))}" ${tk.includes(plain(x))?'checked':''}><span>${rich(x)}${you(x)}</span></label></li>`).join('')}</ul>`;
+  else if(k==='epic'||k==='cprs')l=`<ul class="ord">${it.map(x=>`<li><button data-copy="${E(plain(x))}"><span>${rich(x)}</span><i>Copy</i></button></li>`).join('')}</ul>`;
+  else l=`<ul>${it.map(x=>`<li>${rich(x)}${you(x)}</li>`).join('')}</ul>`;
   return`<div class="hd"><h3>${E(h)}</h3>${it.length?`<button data-edit aria-label="Edit ${E(h)}">Edit</button>`:''}</div>${p?`<p class="hint">${p}</p>`:''}${it.length?l:''}<button class="add" data-add>+ Add bullet</button>${(k==='epic'||k==='cprs')&&!it.length&&c.o?`<div class="row"><button class="btn" data-fill>Fill with suggested orders</button></div>`:''}${k==='w'&&it.length?'<div class="row"><button class="btn" data-clr>Clear ticks for next patient</button></div>':''}`;
 }
-const grow=t=>{if(!CSS.supports('field-sizing','content')){t.style.height='auto';t.style.height=t.scrollHeight+4+'px'}};
-function paint(k){const c=C(),el=$('s-'+k),s=c&&secs(c).find(x=>x[0]===k);if(el&&s){el.innerHTML=body(c,...s);el.querySelectorAll('.er textarea').forEach(grow)}}
+function paint(k){const c=C(),el=$('s-'+k),s=c&&secs(c).find(x=>x[0]===k);if(el&&s){el.innerHTML=body(c,...s)}document.body.classList.toggle('editing',!!editing)}
 function fill(){const c=C();if(!c)return;const now=secs(c).map(s=>s[0]).join();if($('item').dataset.k!==now){if(!editing)show(cur);return}secs(c).forEach(([k])=>{if(k!==editing)paint(k)})}
-const rows=()=>[...document.querySelectorAll('#ed textarea')];
+const rows=()=>[...document.querySelectorAll('#ed [contenteditable]')];
+// Read a bullet back from the page. Editing commands write inline styles, so match those to our keys.
+const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches};
+const PAL={hy:['#ffec80','#5e4c00'],hg:['#bdf0c4','#14502a'],hp:['#ffd0e2','#6a2145'],hb:['#c4e2ff','#194a78'],cr:['#b3200b','#ff9b8a'],cb:['#1f3fbf','#a9bbff'],cg:['#17682f','#83dd9a'],co:['#964600','#ffb45e'],cp:['#7a2a9e','#dcaaf5']};
+const probe=document.createElement('i').style,norm=v=>{probe.color='';probe.color=v;return probe.color},BY={};
+for(const k in PAL)for(const v of PAL[k])BY[k[0]+norm(v)]=k;
+function read(root){
+  const R=[];
+  (function walk(n,f){
+    if(n.nodeType===3){const t=n.data.replace(/[\u00a0\n\r\t]/g,' ');if(t)R.push([t,KEYS.filter(k=>f.b&&k==='b'||f.i&&k==='i'||f.u&&k==='u'||k===f.h||k===f.c)]);return}
+    if(n.nodeType!==1&&n.nodeType!==11)return;
+    if(n.nodeType===1&&n!==root){
+      f={...f};const g=n.tagName,s=n.style;
+      if(/^(B|STRONG)$/.test(g))f.b=1;if(/^(I|EM)$/.test(g))f.i=1;if(g==='U')f.u=1;
+      for(const k of n.classList){if(/^f[biu]$/.test(k))f[k[1]]=1;else if(PAL[k])f[k[0]]=k}
+      if(s.fontWeight)f.b=s.fontWeight==='bold'||+s.fontWeight>=600;if(s.fontStyle)f.i=s.fontStyle==='italic';
+      const d=s.textDecorationLine||s.textDecoration;if(d)f.u=d.includes('underline')||f.u&&!d.includes('none');
+      const c=s.color||n.getAttribute('color');if(c)f.c=BY['c'+norm(c)]||'';
+      if(s.backgroundColor)f.h=BY['h'+norm(s.backgroundColor)]||'';
+    }
+    n.childNodes.forEach(m=>walk(m,f));
+  })(root,{});
+  return pack(R);
+}
+let range=null;
+const inRow=()=>{const s=getSelection();if(!s.rangeCount)return null;const n=s.getRangeAt(0).commonAncestorContainer;return(n.nodeType===1?n:n.parentElement)?.closest('#ed [contenteditable]')};
+function caret(el,start){el.focus();const g=document.createRange();g.selectNodeContents(el);g.collapse(!!start);const s=getSelection();s.removeAllRanges();s.addRange(g);range=g.cloneRange()}
+document.addEventListener('selectionchange',()=>{if(!editing||!inRow())return;range=getSelection().getRangeAt(0).cloneRange();for(const[k,c]of[['b','bold'],['i','italic'],['u','underline']]){let on=false;try{on=document.queryCommandState(c)}catch{}document.querySelector(`.bar [data-fmt=${k}]`)?.setAttribute('aria-pressed',on)}});
+function format(k){
+  if(!inRow()){if(range&&range.startContainer.isConnected){const n=range.startContainer;(n.nodeType===1?n:n.parentElement).closest('#ed [contenteditable]')?.focus();const s=getSelection();s.removeAllRanges();s.addRange(range)}else caret(rows().at(-1))}
+  if(!inRow())return;
+  const x=(c,v)=>document.execCommand(c,false,v),ink=norm(getComputedStyle(document.body).color),before=last;
+  x('styleWithCSS',true);
+  if(k==='b')x('bold');else if(k==='i')x('italic');else if(k==='u')x('underline');
+  else if(k==='h')x('hiliteColor','transparent');else if(k==='c')x('foreColor',ink);
+  else if(k==='x'){for(const[c]of[['bold'],['italic'],['underline']])if(document.queryCommandState(c))x(c);x('removeFormat');x('hiliteColor','transparent');x('foreColor',ink)}
+  else x(k[0]==='h'?'hiliteColor':'foreColor',PAL[k][+dark()]);
+  if(val()!==before){if(last===before)mark();store()}
+}
 function save(k,v){const c=C(),o=orig(c,k),a=split(v);edit(cur,{[k]:o?(a.join('\n')===o.join('\n')?'':a.join('\n')||'\n'):a.join('\n')})}
-const val=()=>rows().map(t=>t.value).join('\n');
+const val=()=>rows().map(read).join('\n');
 let last='';
 function mark(){hist.push(last);if(hist.length>60)hist.shift()}
 function store(){last=val();save(editing,last)}
-function draw(v,at){$('ed').innerHTML=(v.length?v:['']).map(rowH).join('');rows().forEach(grow);if(at!=null){const t=rows()[Math.max(0,Math.min(at,rows().length-1))];t.focus({preventScroll:false});t.setSelectionRange(t.value.length,t.value.length)}}
-function start(k,add){if(editing)stop();editing=k;hist=[];paint(k);last=val();if(add){const v=rows().map(t=>t.value);if(v.at(-1))v.push('');draw(v,v.length-1)}}
+function draw(v,at,first){$('ed').innerHTML=(v.length?v:['']).map(rowH).join('');range=null;if(at!=null)caret(rows()[Math.max(0,Math.min(at,rows().length-1))],first)}
+function start(k,add){if(editing)stop();editing=k;hist=[];paint(k);last=val();if(add){const v=rows().map(read);if(v.at(-1))v.push('');draw(v,v.length-1)}}
 function stop(){const k=editing;editing=null;paint(k);list()}
 function show(id){
-  const c=all().find(x=>x.id===id);cur=c?id:null;editing=null;document.body.classList.toggle('open',!!c);
+  const c=all().find(x=>x.id===id);cur=c?id:null;editing=null;document.body.classList.remove('editing');document.body.classList.toggle('open',!!c);
   if(!c){$('item').innerHTML='';list();return}
   const S=secs(c);$('item').dataset.k=S.map(s=>s[0]).join();
   $('item').innerHTML=`<button class="btn" id="back">All conditions</button><h2>${E(c.n)}</h2>`+
@@ -489,7 +552,7 @@ function restore(t){
     const l=next[id];n++;
     if(!l){next[id]=r;continue}
     if(l.at===r.at)continue;
-    const m={...l};for(const k of new Set([...keys(l),...keys(r)])){const a=l[k]||'',v=r[k]||'';if(v&&a!==v)m[k]=[...new Set([...split(a),...split(v)])].join('\n')||a||v}
+    const m={...l};for(const k of new Set([...keys(l),...keys(r)])){const a=l[k]||'',v=r[k]||'';if(v&&a!==v)m[k]=uniq([...split(a),...split(v)]).join('\n')||a||v}
     if(r.x)m.x=[...(l.x||[]),...r.x.filter(y=>!(l.x||[]).some(z=>z.i===y.i))];
     next[id]=m;
   }
@@ -520,11 +583,13 @@ $('item').onclick=e=>{
   const k=b.closest('section')?.dataset.k,d=b.dataset,has=n=>n in d;
   if(b.id==='back'){if(editing)stop();document.body.classList.remove('open');list();scrollTo(0,0)}
   else if(d.j)$('s-'+d.j).scrollIntoView();
+  else if(has('fmt'))format(d.fmt);
+  else if(has('pal'))document.querySelectorAll('.bar [data-row]').forEach(x=>{const on=x.dataset.row===d.pal&&x.hidden;x.hidden=!on;document.querySelector(`[data-pal=${x.dataset.row}]`).setAttribute('aria-expanded',on)});
   else if(has('edit'))start(k);
   else if(has('add'))start(k,1);
   else if(has('done')){stop();const r=$('s-'+k).getBoundingClientRect();if(r.top<0)$('s-'+k).scrollIntoView()}
-  else if(has('new')){const v=rows().map(t=>t.value);if(v.at(-1)?.trim())v.push('');draw(v,v.length-1)}
-  else if(has('rm')||has('up')){const v=rows().map(t=>t.value),i=rows().indexOf(b.parentNode.querySelector('textarea'));if(has('up')){if(!i)return;[v[i-1],v[i]]=[v[i],v[i-1]]}else v.splice(i,1);mark();draw(v);store()}
+  else if(has('new')){const v=rows().map(read);if(v.at(-1)?.trim())v.push('');draw(v,v.length-1)}
+  else if(has('rm')||has('up')){const v=rows().map(read),i=rows().indexOf(b.parentNode.querySelector('[contenteditable]'));if(has('up')){if(!i)return;[v[i-1],v[i]]=[v[i],v[i-1]]}else v.splice(i,1);mark();draw(v);store()}
   else if(has('undo')){if(hist.length){draw(hist.pop().split('\n'));store()}}
   else if(has('reset')){mark();draw(orig(C(),k));store()}
   else if(has('dropsec')){if(!d.sure){d.sure=1;b.textContent='Tap again to delete it';return}editing=null;edit(cur,{x:mine[cur].x.filter(x=>x.i!==k),[k]:''});show(cur)}
@@ -537,25 +602,37 @@ $('item').addEventListener('input',e=>{
   const t=e.target;
   if(t.id==='ttl'){const n=t.value.trim();if(n){edit(cur,{x:mine[cur].x.map(x=>x.i===editing?{...x,h:n}:x)});document.querySelector(`[data-j="${editing}"]`).textContent=n;t.parentNode.querySelector('h3').textContent=n}return}
   if(!t.closest('#ed'))return;
-  mark();
-  // Enter or a pasted list becomes separate bullets
-  if(t.value.includes('\n')){const R=rows(),i=R.indexOf(t),v=R.map(x=>x.value),end=t.value.slice(t.selectionStart),parts=t.value.split('\n').map(s=>s.replace(/^\s*[•*–-]\s+/,''));v.splice(i,1,...parts);draw(v,i+parts.length-1);if(end&&!end.includes('\n'))rows()[i+parts.length-1].setSelectionRange(0,0)}
-  else grow(t);
-  store();
+  mark();store();
 });
-$('item').addEventListener('keydown',e=>{if(e.key==='Backspace'&&e.target.closest('#ed')&&!e.target.value&&rows().length>1){e.preventDefault();const i=rows().indexOf(e.target),v=rows().map(x=>x.value);v.splice(i,1);mark();draw(v,Math.max(i-1,0));store()}});
+// Keep the text selection when a toolbar button is pressed
+$('item').addEventListener('mousedown',e=>{if(e.target.closest('.bar'))e.preventDefault()});
+const bare=s=>s.replace(/^\s*(?:[•*–-]|\d+[.)])\s+/,'');
+function breakAt(el,parts){
+  const s=getSelection().getRangeAt(0);s.deleteContents();
+  const a=document.createRange(),b=document.createRange();a.setStart(el,0);a.setEnd(s.startContainer,s.startOffset);b.setStart(s.startContainer,s.startOffset);b.setEnd(el,el.childNodes.length);
+  const v=rows().map(read),i=rows().indexOf(el),L=read(a.cloneContents()),R=read(b.cloneContents()),n=[...parts];
+  n[0]=L+n[0];n[n.length-1]+=R;v.splice(i,1,...n);mark();draw(v,i+n.length-1,!!plain(R)&&!plain(parts.at(-1)));store();
+}
+$('item').addEventListener('beforeinput',e=>{const el=e.target.closest('#ed [contenteditable]');if(el&&/^insert(Paragraph|LineBreak)$/.test(e.inputType)){e.preventDefault();if(plain(read(el)).trim())breakAt(el,['',''])}});
+$('item').addEventListener('paste',e=>{const el=e.target.closest('#ed [contenteditable]');if(!el)return;e.preventDefault();const t=plain(e.clipboardData.getData('text/plain')).split(/\r?\n/).filter(x=>x.trim());if(t.length===1)document.execCommand('insertText',false,t[0]);else if(t.length)breakAt(el,t.map(bare))});
+$('item').addEventListener('keydown',e=>{const el=e.target.closest('#ed [contenteditable]');if(e.key==='Backspace'&&el&&!plain(read(el)).trim()&&rows().length>1){e.preventDefault();const i=rows().indexOf(el),v=rows().map(read);v.splice(i,1);mark();draw(v,Math.max(i-1,0));store()}});
 $('item').addEventListener('change',e=>{const t=e.target;if('tick' in t.dataset){const o=orig(C(),'w')||[],s=new Set((ticks[cur]||[]).map(x=>typeof x==='number'?o[x]:x));t.checked?s.add(t.dataset.tick):s.delete(t.dataset.tick);ticks[cur]=[...s];LS.set('cp-ticks',ticks)}});
 $('item').addEventListener('submit',e=>{e.preventDefault();const n=$('newh').value.trim();if(!n){$('newh').focus();return}const i='x-'+Date.now().toString(36);if(editing)stop();edit(cur,{x:[...((mine[cur]||{}).x||[]),{i,h:n}]});show(cur);$('s-'+i).scrollIntoView();start(i,1)});
 $('adds').innerHTML=SYS.map((s,i)=>`<option value="${i}">${s}</option>`).join('');
 $('addb').onclick=()=>{$('add').hidden=!$('add').hidden;if(!$('add').hidden){$('adds').value=Math.max(tab,0);$('addn').value=$('q').value;$('addn').focus()}};
 $('add').onsubmit=e=>{e.preventDefault();const n=$('addn').value.trim();if(!n)return;const id='my-'+Date.now().toString(36);edit(id,{custom:{n,s:+$('adds').value}});$('add').hidden=true;$('q').value='';location.hash=id;scrollTo(0,0)};
-$('exp').onclick=e=>{const t=all().filter(c=>c.custom||has(c.id)).map(c=>{const m=mine[c.id]||{};return[c.n,...secs(c).map(([k,h])=>m[k]?h+':\n'+split(m[k]).map(x=>'- '+x).join('\n'):'').filter(Boolean)].join('\n')}).join('\n\n----\n\n');copy(t||'No notes yet',e.target)};
+$('exp').onclick=e=>{const t=all().filter(c=>c.custom||has(c.id)).map(c=>{const m=mine[c.id]||{};return[c.n,...secs(c).map(([k,h])=>m[k]?h+':\n'+split(m[k]).map(x=>'- '+plain(x)).join('\n'):'').filter(Boolean)].join('\n')}).join('\n\n----\n\n');copy(t||'No notes yet',e.target)};
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 tabs();show(location.hash.slice(1));
 if(!cur&&!location.hash&&matchMedia('(min-width:900px)').matches)show('hfref');
 lastBk();
 navigator.storage?.persist?.().catch(()=>{});
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>status('Ready to use offline. Notes are saved on this phone.')).catch(()=>status('Offline use is not set up yet. Open this once with a connection.'));
-else status('This browser cannot keep the app offline.');
+$('upb').onclick=()=>location.reload();
+if('serviceWorker'in navigator){
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='new')$('up').hidden=false});
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>status('Ready to use offline. Notes are saved on this phone. Version 2.')).catch(()=>status('Offline use is not set up yet. Open this once with a connection.'));
+  const look=()=>navigator.serviceWorker.ready.then(g=>g.active?.postMessage('check'));
+  look();document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});
+}else status('This browser cannot keep the app offline.');
 }
 </script></body></html>
