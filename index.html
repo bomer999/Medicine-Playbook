@@ -85,23 +85,39 @@ body.editing #jump{position:static}
 .er svg{width:20px;height:20px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .ttl{margin-bottom:10px;font-weight:700}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #newsec{display:flex;gap:8px;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}#newsec button{flex:none}
+.adds{display:flex;gap:22px;flex-wrap:wrap}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:10px 0 4px}.ph:empty{display:none}
+.ph button{border:0;padding:0;background:var(--wash);border-radius:8px;overflow:hidden;text-align:start;display:flex;flex-direction:column}
+.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;font-size:14px;color:var(--soft)}.ph span{padding:6px 10px 8px;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+#s-fig .ph{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}#s-fig .ph img{aspect-ratio:auto;max-height:70vh;min-height:120px;object-fit:contain}
+#view{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:#0b0d16;color:#fff;overflow:hidden}
+#view[open]{display:flex;flex-direction:column}#view .top,#view .bot{display:flex;gap:8px;padding:10px 12px;align-items:center;flex:none}#view .bot{flex-wrap:wrap;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+#view button{border:0;border-radius:8px;background:#272d45;color:#fff;padding:8px 14px;font-weight:700}#view button:disabled{opacity:.35}#view :focus-visible{outline-color:#ff9b80}
+#vn{margin-inline:auto;font-size:14px}#vs{flex:1;min-height:0;overflow:auto;display:flex}#vi{margin:auto;max-width:100%;max-height:100%;display:block;cursor:zoom-in}
+#vs.z{display:block}#vs.z #vi{max-width:none;max-height:none;width:250%;margin:0;cursor:zoom-out}
+#vc{flex:1 1 100%;height:46px;border:1.5px solid #4a5273;border-radius:8px;background:#151a2c;color:#fff;padding:0 12px}#vc::placeholder{color:#a9b0cc}
+.sysrow{margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}.sysrow select{height:46px;width:100%;max-width:360px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;display:block;margin-top:4px}
+#sysf{display:grid;gap:10px;margin-bottom:14px;padding:14px;background:var(--wash);border-radius:10px}#sysf input{height:46px;width:100%;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px}
 #back{margin-bottom:8px}
 @media(max-width:899px){body.open #list,body:not(.open) #item{display:none}}
 @media(min-width:900px){main{display:grid;grid-template-columns:320px minmax(0,1fr);gap:40px;align-items:start}#back{display:none}#tabs{flex-wrap:wrap}}
 </style>
 <div id="up" role="status" hidden><div class="wrap"><span>A new version is ready.</span><button class="btn" id="upb">Update now</button></div></div>
 <main class="wrap">
-<div id="list"><ul id="rows"></ul>
+<div id="list"><form id="sysf" hidden><label><span id="sysl">New organ system tab</span><input id="sysn" maxlength="30" autocomplete="off" placeholder="Dermatology, Psychiatry, ICU"></label><div class="row"><button class="btn" id="syss">Add tab</button><button class="btn" type="button" id="sysx">Cancel</button></div></form>
+<ul id="rows"></ul><div class="row" id="syst" hidden><button class="btn" id="sysr">Rename tab</button><button class="btn" id="sysd">Delete tab</button></div>
 <div class="foot"><button class="btn" id="addb">Add a condition</button><button class="btn" id="exp">Copy all my notes</button></div>
 <form id="add" hidden><label>Condition name<input id="addn" maxlength="80" required></label><label>System<select id="adds"></select></label><button class="btn">Add</button></form>
 <p id="status" role="status"></p>
-<div id="bk"><h2>Backup</h2><p>Notes live only on this phone. Save a copy to Files or iCloud now and then.</p><p id="bkl"></p>
+<div id="bk"><h2>Backup</h2><p>Notes and photos live only on this phone. A backup holds both. Save one to Files or iCloud now and then.</p><p id="bkl"></p>
 <div class="row"><button class="btn" id="bks">Save a backup</button><button class="btn" id="bkr">Restore</button></div>
 <div id="rs" hidden><label class="btn" for="rf">Choose a backup file</label><input id="rf" type="file"><label for="rt">Or paste a backup copied from the Claude version</label><textarea id="rt" rows="3" autocapitalize="off" spellcheck="false"></textarea><button class="btn" id="rg">Add to my notes</button></div>
 <p id="bkm" role="status"></p></div>
-<p class="src">Learning reference for adult inpatients. Every section can be edited. Confirm doses, renal adjustment and local protocol before ordering. Keep patient names, MRNs and dates out of your notes.</p></div>
+<p class="src">Learning reference for adult inpatients. Every section can be edited. Confirm doses, renal adjustment and local protocol before ordering. Keep patient names, MRNs, dates and patient photos out of your notes.</p></div>
 <article id="item"></article>
 </main>
+<input id="pick" type="file" accept="image/*" multiple hidden>
+<dialog id="view" aria-label="Photo"><div class="top"><button id="vp">Previous</button><span id="vn"></span><button id="vx">Next</button><button id="vz">Close</button></div><div id="vs"><img id="vi" alt=""></div><div class="bot"><input id="vc" maxlength="200" placeholder="Add a caption" aria-label="Caption"><button id="vf">Move first</button><button id="vd">Delete photo</button></div></dialog>
 <script>
 {
 const SYS=['Cardiac','Pulmonary','Endocrine','Neurology','Renal','GI and liver','Infectious disease','Hematology','Rheumatology'];
@@ -417,12 +433,21 @@ const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 const MY=[['notes','My notes','Learning points, attending pearls, things you missed last time.'],['epic','Epic Workup','Use the name you search in Epic. Tap a bullet to copy it.'],['cprs','CPRS Workup','Use the name you search in CPRS. Tap a bullet to copy it.']];
 const CU=[['w','Initial workup'],['t','Treatment options'],['c','Complications to consider'],['d','Before discharge']];
 let mine=LS.get('cp-mine',{}),ticks=LS.get('cp-ticks',{}),tab=LS.get('cp-tab',-1),cur=null;
-if(!(tab>=-1&&tab<SYS.length))tab=-1;
+// Tabs the user adds have ids like s-abc; the built-in ones are numbers
+const okSys=a=>Array.isArray(a)?a.filter(x=>/^s-[a-z0-9]+$/.test(x?.i)&&x.n).map(x=>({i:x.i,n:String(x.n).slice(0,30)})):[];
+let mySys=okSys(LS.get('cp-sys',[]));
+const sysName=s=>typeof s==='number'?SYS[s]:mySys.find(x=>x.i===s)?.n;
+const sysOf=c=>{const y=mine[c.id]?.sy;return y==null?c.s:sysName(y)?y:c.custom?null:c.s};
+const sysVal=v=>/^s-/.test(v)?v:+v;
+const sysList=()=>[...SYS.map((n,i)=>[i,n]),...mySys.map(x=>[x.i,x.n])];
+const opts=s=>sysList().map(([i,n])=>`<option value="${i}" ${i===s?'selected':''}>${E(n)}</option>`).join('');
+if(tab!==-1&&!sysName(tab))tab=-1;
 const customs=()=>Object.entries(mine).filter(([,m])=>m.custom&&!m.gone).map(([id,m])=>({id,s:+m.custom.s||0,n:String(m.custom.n),custom:1}));
 const all=()=>[...D,...customs()];
-const META=['custom','at','dirty','base','gone','x'];
+const META=['custom','at','dirty','base','gone','x','g','sy'];
+const pics=(id,k)=>mine[id]?.g?.[k]||[];
 const keys=m=>Object.keys(m).filter(k=>!META.includes(k)&&typeof m[k]==='string');
-const has=id=>{const m=mine[id];return m&&(m.x?.length||keys(m).some(k=>m[k]))};
+const has=id=>{const m=mine[id];return m&&(m.x?.length||keys(m).some(k=>m[k])||Object.values(m.g||{}).some(a=>a.length))};
 // A section is saved as text, one bullet per line. On a built-in section '' means "use the original" and '\n' means "emptied by the user".
 const split=s=>String(s||'').split('\n').map(x=>x.trim()).filter(x=>plain(x).trim());
 // Formatting lives inside the text as private-use marks: U+E001 + key turns a style on, U+E002 + key turns it off.
@@ -436,40 +461,45 @@ const orig=(c,k)=>['now','w','t','c','d'].includes(k)&&!c.custom?c[k]:null;
 const items=(c,k)=>{const v=(mine[c.id]||{})[k];return v?split(v):orig(c,k)||[]};
 const status=t=>$('status').textContent=t;
 
-function tabs(){$('tabs').innerHTML=['All',...SYS].map((s,i)=>`<button data-t="${i-1}" aria-pressed="${tab===i-1}">${s}</button>`).join('')}
+function tabs(){$('tabs').innerHTML=[[-1,'All'],...sysList()].map(([i,n])=>`<button data-t="${i}" aria-pressed="${tab===i}">${E(n)}</button>`).join('')+'<button data-newsys aria-label="Add an organ system tab">+ Add tab</button>';
+  const b=$('tabs').querySelector('[aria-pressed=true]');if(b)$('tabs').scrollLeft=b.offsetLeft-$('tabs').offsetLeft-40}
 function list(){
   const words=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);
   let r=all();
   if(words.length){
-    r=r.map(c=>{const n=(c.n+' '+(c.a||'')).toLowerCase(),m=mine[c.id]||{},f=[n,SYS[c.s],c.src,...['now','w','t','c','d'].flatMap(k=>items(c,k)),...keys(m).map(k=>m[k]),...(m.x||[]).map(x=>x.h)].map(plain).join(' ').toLowerCase();
+    r=r.map(c=>{const n=(c.n+' '+(c.a||'')).toLowerCase(),m=mine[c.id]||{},f=[n,sysName(sysOf(c)),c.src,...Object.values(m.g||{}).flat().map(p=>p.c),...['now','w','t','c','d'].flatMap(k=>items(c,k)),...keys(m).map(k=>m[k]),...(m.x||[]).map(x=>x.h)].map(plain).join(' ').toLowerCase();
       return{c,k:words.every(w=>n.includes(w))?(c.n.toLowerCase().includes(words[0])?3:2):words.every(w=>f.includes(w))?1:0}}).filter(x=>x.k).sort((a,b)=>b.k-a.k).map(x=>x.c);
-  }else if(tab>=0)r=r.filter(c=>c.s===tab);
-  $('rows').innerHTML=r.map(c=>`<li><button data-c="${E(c.id)}" ${c.id===cur?'aria-current="true"':''}><b>${E(c.n)}</b><span>${SYS[c.s]}${has(c.id)?' · edited by you':''}${c.custom?' · added by you':''}</span></button></li>`).join('')||'<li><p style="padding:16px 4px">Nothing matches. Try a shorter word, or add it below.</p></li>';
+  }else if(tab!==-1)r=r.filter(c=>sysOf(c)===tab);
+  $('syst').hidden=typeof tab==='number'||!!words.length;
+  $('rows').innerHTML=r.map(c=>`<li><button data-c="${E(c.id)}" ${c.id===cur?'aria-current="true"':''}><b>${E(c.n)}</b><span>${E(sysName(sysOf(c))||'No tab')}${has(c.id)?' · edited by you':''}${c.custom?' · added by you':''}</span></button></li>`).join('')||`<li><p style="padding:16px 4px">${words.length?'Nothing matches. Try a shorter word, or add it below.':'This tab is empty. Add a condition below, or open any condition and change its tab at the bottom of the page.'}</p></li>`;
 }
 const PROF=`<div class="prof"><div><b>Warm and dry</b>Compensated. Adjust oral drugs, look for another cause.</div><div class="hit"><b>Warm and wet</b>Most common. Diurese.</div><div><b>Cold and dry</b>Low output. Cautious fluid only if truly dry; call cardiology.</div><div><b>Cold and wet</b>Shock physiology. ICU, inotrope or support, then diurese.</div></div>`;
 const G=[['now','First look'],['w','Initial workup'],['t','Treatment options'],['c','Complications to consider'],['d','Before discharge']];
-const SHORT={now:'First look',w:'Workup',t:'Treatment',c:'Complications',d:'Discharge',notes:'Notes',epic:'Epic',cprs:'CPRS'};
+const FIG=[['fig','Figures','Algorithms, ECGs, diagrams and teaching slides. No patient photos or anything showing a name or MRN.']];
+const SHORT={fig:'Figures',now:'First look',w:'Workup',t:'Treatment',c:'Complications',d:'Discharge',notes:'Notes',epic:'Epic',cprs:'CPRS'};
 const UP='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"/></svg>',X='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>';
 let editing=null,hist=[];
 const C=()=>all().find(x=>x.id===cur);
-const secs=c=>[...(c.custom?CU:G),...((mine[c.id]||{}).x||[]).map(x=>[x.i,x.h]),...MY];
+const secs=c=>[...(c.custom?CU:G),...FIG,...((mine[c.id]||{}).x||[]).map(x=>[x.i,x.h]),...MY];
 const own=k=>k.startsWith('x-');
 const raw=s=>runs(s).map(([t,f])=>{let x=E(t);const c=f.filter(k=>PAL[k]);if(c.length)x=`<span style="${c.map(k=>(k[0]==='h'?'background-color:':'color:')+PAL[k][+dark()]).join(';')}">${x}</span>`;for(const k of['u','i','b'])if(f.includes(k))x=`<${k}>${x}</${k}>`;return x}).join('');
 const rowH=(t,i)=>`<div class="er"><div contenteditable="true" role="textbox" id="b${i}" aria-label="Bullet">${raw(t)}</div><button data-up aria-label="Move up">${UP}</button><button data-rm aria-label="Delete bullet">${X}</button></div>`;
 const HL=[['hy','Yellow'],['hg','Green'],['hp','Pink'],['hb','Blue']],TC=[['cr','Red'],['cb','Blue'],['cg','Green'],['co','Orange'],['cp','Purple']];
 const sw=(a,w)=>a.map(([k,n])=>`<button class="sw" data-fmt="${k}" aria-label="${n} ${w}"><span class="${k}">A</span></button>`).join('')+`<button class="sw none" data-fmt="${w==='highlight'?'h':'c'}">None</button>`;
 const BAR=`<div class="bar" role="toolbar" aria-label="Formatting"><div><button data-fmt="b" aria-label="Bold"><b>B</b></button><button data-fmt="i" aria-label="Italic"><i>I</i></button><button data-fmt="u" aria-label="Underline"><u>U</u></button><button data-pal="h" aria-expanded="false" aria-label="Highlight color"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l-3-3 9-9 5 5-9 9zM9 15l-4 1 1-4M4 21h16"/></svg></button><button data-pal="c" aria-expanded="false" aria-label="Text color"><span class="cr" style="border-bottom:3px solid;font-weight:700">A</span></button><button data-fmt="x" aria-label="Clear formatting"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h13M11 5l-2 13M14 14l6 6M20 14l-6 6"/></svg></button></div><div data-row="h" hidden>${sw(HL,'highlight')}</div><div data-row="c" hidden>${sw(TC,'text')}</div></div>`;
+const figs=(c,k)=>`<div class="ph">${pics(c.id,k).map(x=>`<button data-ph="${x.i}"><img data-img="${x.i}" alt="${E(x.c||'Photo')}">${x.c?`<span>${E(x.c)}</span>`:''}</button>`).join('')}</div>`;
+const ADDP='<button class="add" data-photo>+ Add photo</button>';
 function body(c,k,h,p){
   const it=items(c,k),o=orig(c,k),ch=o&&!!(mine[c.id]||{})[k];
-  if(editing===k)return`<div class="hd"><h3>${E(h)}</h3><button data-done>Done</button></div>${own(k)?`<input class="ttl" id="ttl" maxlength="60" aria-label="Section title" value="${E(h)}">`:''}<p class="hint">Select words to format them. With nothing selected, the style applies to what you type next.</p>${BAR}<div id="ed">${(it.length?it:['']).map(rowH).join('')}</div><div class="row"><button class="btn" data-new>Add bullet</button><button class="btn" data-undo>Undo</button>${ch?'<button class="btn" data-reset>Restore original</button>':''}${own(k)?'<button class="btn" data-dropsec>Delete section</button>':''}</div>`;
+  if(editing===k)return`<div class="hd"><h3>${E(h)}</h3><button data-done>Done</button></div>${own(k)?`<input class="ttl" id="ttl" maxlength="60" aria-label="Section title" value="${E(h)}">`:''}<p class="hint">Select words to format them. With nothing selected, the style applies to what you type next.</p>${BAR}<div id="ed">${(it.length?it:['']).map(rowH).join('')}</div><div class="row"><button class="btn" data-new>Add bullet</button><button class="btn" data-undo>Undo</button>${ch?'<button class="btn" data-reset>Restore original</button>':''}${own(k)?'<button class="btn" data-dropsec>Delete section</button>':''}</div>${figs(c,k)}${ADDP}`;
   const tk=(ticks[c.id]||[]).map(x=>typeof x==='number'?(o||[])[x]:x),you=x=>o&&!o.includes(plain(x))?' <span class="yours">yours</span>':'';
   let l='';
   if(k==='w')l=`<ul class="chk">${it.map((x,i)=>`<li><label><input type="checkbox" id="w${i}" data-tick="${E(plain(x))}" ${tk.includes(plain(x))?'checked':''}><span>${rich(x)}${you(x)}</span></label></li>`).join('')}</ul>`;
   else if(k==='epic'||k==='cprs')l=`<ul class="ord">${it.map(x=>`<li><button data-copy="${E(plain(x))}"><span>${rich(x)}</span><i>Copy</i></button></li>`).join('')}</ul>`;
   else l=`<ul>${it.map(x=>`<li>${rich(x)}${you(x)}</li>`).join('')}</ul>`;
-  return`<div class="hd"><h3>${E(h)}</h3>${it.length?`<button data-edit aria-label="Edit ${E(h)}">Edit</button>`:''}</div>${p?`<p class="hint">${p}</p>`:''}${it.length?l:''}<button class="add" data-add>+ Add bullet</button>${(k==='epic'||k==='cprs')&&!it.length&&c.o?`<div class="row"><button class="btn" data-fill>Fill with suggested orders</button></div>`:''}${k==='w'&&it.length?'<div class="row"><button class="btn" data-clr>Clear ticks for next patient</button></div>':''}`;
+  return`<div class="hd"><h3>${E(h)}</h3>${it.length?`<button data-edit aria-label="Edit ${E(h)}">Edit</button>`:''}</div>${p?`<p class="hint">${p}</p>`:''}${it.length?l:''}${figs(c,k)}<div class="adds">${k==='fig'?ADDP:''}<button class="add" data-add>+ Add bullet</button>${k==='fig'?'':ADDP}</div>${(k==='epic'||k==='cprs')&&!it.length&&c.o?`<div class="row"><button class="btn" data-fill>Fill with suggested orders</button></div>`:''}${k==='w'&&it.length?'<div class="row"><button class="btn" data-clr>Clear ticks for next patient</button></div>':''}`;
 }
-function paint(k){const c=C(),el=$('s-'+k),s=c&&secs(c).find(x=>x[0]===k);if(el&&s){el.innerHTML=body(c,...s)}document.body.classList.toggle('editing',!!editing)}
+function paint(k){const c=C(),el=$('s-'+k),s=c&&secs(c).find(x=>x[0]===k);if(el&&s){el.innerHTML=body(c,...s);load(el)}document.body.classList.toggle('editing',!!editing)}
 function fill(){const c=C();if(!c)return;const now=secs(c).map(s=>s[0]).join();if($('item').dataset.k!==now){if(!editing)show(cur);return}secs(c).forEach(([k])=>{if(k!==editing)paint(k)})}
 const rows=()=>[...document.querySelectorAll('#ed [contenteditable]')];
 // Read a bullet back from the page. Editing commands write inline styles, so match those to our keys.
@@ -513,24 +543,95 @@ function format(k){
 function save(k,v){const c=C(),o=orig(c,k),a=split(v);edit(cur,{[k]:o?(a.join('\n')===o.join('\n')?'':a.join('\n')||'\n'):a.join('\n')})}
 const val=()=>rows().map(read).join('\n');
 let last='';
+let renaming=false;
+function sysForm(ren){if(editing)stop();renaming=!!ren;document.body.classList.remove('open');$('sysf').hidden=false;$('sysl').textContent=ren?'Tab name':'New organ system tab';$('syss').textContent=ren?'Save name':'Add tab';$('sysn').value=ren?sysName(tab):'';scrollTo(0,0);$('sysn').focus()}
+$('sysr').onclick=()=>sysForm(1);$('sysx').onclick=()=>$('sysf').hidden=true;
+$('sysf').onsubmit=e=>{
+  e.preventDefault();const n=$('sysn').value.trim();if(!n)return;
+  const old=sysList().find(([i,x])=>x.toLowerCase()===n.toLowerCase()&&!(renaming&&i===tab));
+  if(old){$('sysf').hidden=true;pickTab(old[0]);return}
+  let t=tab;if(renaming)mySys=mySys.map(x=>x.i===tab?{...x,n}:x);else{t='s-'+Date.now().toString(36);mySys.push({i:t,n})}
+  if(!LS.set('cp-sys',mySys))status('Not saved. This phone may be out of space.');ready=null;
+  $('sysf').hidden=true;fillSys();pickTab(t);
+};
+$('sysd').onclick=()=>{const b=$('sysd');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again. Its conditions stay under All';setTimeout(()=>{delete b.dataset.sure;b.textContent='Delete tab'},4000);return}
+  mySys=mySys.filter(x=>x.i!==tab);LS.set('cp-sys',mySys);ready=null;fillSys();pickTab(-1)};
+const fillSys=()=>$('adds').innerHTML=opts();
 function mark(){hist.push(last);if(hist.length>60)hist.shift()}
 function store(){last=val();save(editing,last)}
 function draw(v,at,first){$('ed').innerHTML=(v.length?v:['']).map(rowH).join('');range=null;if(at!=null)caret(rows()[Math.max(0,Math.min(at,rows().length-1))],first)}
 function start(k,add){if(editing)stop();editing=k;hist=[];paint(k);last=val();if(add){const v=rows().map(read);if(v.at(-1))v.push('');draw(v,v.length-1)}}
 function stop(){const k=editing;editing=null;paint(k);list()}
 function show(id){
-  const c=all().find(x=>x.id===id);cur=c?id:null;editing=null;document.body.classList.remove('editing');document.body.classList.toggle('open',!!c);
+  const c=all().find(x=>x.id===id);if(cur!==id)freeUrls();cur=c?id:null;editing=null;document.body.classList.remove('editing');document.body.classList.toggle('open',!!c);
   if(!c){$('item').innerHTML='';list();return}
   const S=secs(c);$('item').dataset.k=S.map(s=>s[0]).join();
   $('item').innerHTML=`<button class="btn" id="back">All conditions</button><h2>${E(c.n)}</h2>`+
   (c.custom?'<p class="src">Added by you. Note the guideline and year you used.</p>':`<p class="src">${E(c.src)} ${c.u?`<a href="${c.u}" target="_blank" rel="noopener">Open source</a>. `:''}${c.v?'Key recommendations checked online Dec 26, 2026, partly from published summaries. Verify doses.':'<b>Not re-checked online.</b> Written from the guideline named here; confirm before use.'} Bullets marked “yours” are your edits, not guideline text.</p>`)+
   `<nav id="jump" aria-label="Sections">${S.map(([k,h])=>`<button data-j="${k}">${E(SHORT[k]||h)}</button>`).join('')}</nav>`+
-  S.map(([k,h,p])=>`<section id="s-${k}" data-k="${k}" class="${k==='now'?'now':MY.some(m=>m[0]===k)||own(k)?'mine':''}">${body(c,k,h,p)}</section>`+(k==='now'&&c.prof?PROF:'')).join('')+
-  '<form id="newsec"><input id="newh" maxlength="60" placeholder="New section title" aria-label="New section title"><button class="btn">Add section</button></form>'+(c.custom?'<div class="row"><button class="btn" id="del">Delete this condition</button></div>':'');
-  list();
+  S.map(([k,h,p])=>`<section id="s-${k}" data-k="${k}" class="${k==='now'?'now':k==='fig'||MY.some(m=>m[0]===k)||own(k)?'mine':''}">${body(c,k,h,p)}</section>`+(k==='now'&&c.prof?PROF:'')).join('')+
+  '<form id="newsec"><input id="newh" maxlength="60" placeholder="New section title" aria-label="New section title"><button class="btn">Add section</button></form>'+`<div class="sysrow"><label>Organ system tab<select id="csys">${sysOf(c)==null?'<option value="" selected>No tab</option>':''}${opts(sysOf(c))}</select></label></div>`+(c.custom?'<div class="row"><button class="btn" id="del">Delete this condition</button></div>':'');
+  load($('item'));list();
 }
+// Photos sit in IndexedDB (localStorage is far too small); a condition only holds their ids and captions in g
+let idb=null;const urls=new Map;
+const openDb=()=>idb||=new Promise((ok,no)=>{const q=indexedDB.open('cp-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>{q.result.onclose=()=>idb=null;ok(q.result)};q.onerror=()=>{idb=null;no(q.error)}});
+async function pdb(mode,fn,again){
+  try{const d=await openDb();return await new Promise((ok,no)=>{const t=d.transaction('p',mode),q=fn(t.objectStore('p'));t.oncomplete=()=>ok(q.result);t.onabort=t.onerror=()=>no(t.error||q.error)})}
+  catch(e){idb=null;if(again||e?.name==='QuotaExceededError')throw e;return pdb(mode,fn,1)}
+}
+const freeUrls=()=>{for(const u of urls.values())URL.revokeObjectURL(u);urls.clear()};
+async function urlOf(i){if(!urls.has(i)){const b=await pdb('readonly',s=>s.get(i));if(!b)return'';if(!urls.has(i))urls.set(i,URL.createObjectURL(new Blob([b],{type:'image/jpeg'})))}return urls.get(i)}
+function load(root){root.querySelectorAll('img[data-img]').forEach(async m=>{try{const u=await urlOf(m.dataset.img);if(u)m.src=u;else m.alt='Photo not on this phone'}catch{m.alt='Photo could not be opened'}})}
+const dropPics=a=>a.forEach(p=>{pdb('readwrite',s=>s.delete(p.i)).catch(()=>{});if(urls.has(p.i)){URL.revokeObjectURL(urls.get(p.i));urls.delete(p.i)}});
+const setPics=(id,k,a)=>edit(id,{g:{...mine[id]?.g,[k]:a}});
+// Redraw at a sensible size. This also drops the location and other data stored in camera files.
+async function shrink(f){
+  const u=URL.createObjectURL(f),m=new Image;
+  try{
+    m.src=u;await m.decode();
+    const z=Math.min(1,2000/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(m.naturalWidth*z));c.height=Math.max(1,Math.round(m.naturalHeight*z));
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);
+    const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85));c.width=c.height=0;
+    if(!b)throw 0;return await b.arrayBuffer();
+  }finally{URL.revokeObjectURL(u)}
+}
+let aim=null,view=null;
+$('pick').onchange=async e=>{
+  const files=[...e.target.files],to=aim;e.target.value='';if(!files.length||!to)return;
+  const say=t=>{const b=cur===to.id&&document.querySelector(`#s-${to.k} [data-photo]`);if(b)b.textContent=t};
+  let bad=0,full=0;
+  for(const[n,f]of files.entries()){
+    say(`Adding ${n+1} of ${files.length}…`);
+    let b;try{b=await shrink(f)}catch{bad++;continue}
+    const i='p-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    try{await pdb('readwrite',s=>s.put(b,i))}catch{full=1;break}
+    if(!all().some(c=>c.id===to.id)){dropPics([{i}]);return}
+    setPics(to.id,to.k,[...pics(to.id,to.k),{i,c:''}]);
+  }
+  if(cur===to.id)paint(to.k);
+  list();
+  if(full||bad)say(full?'Phone storage is full. Some photos were not added.':`${bad} could not be read. Tap to try another`);
+};
+async function look(n){
+  const a=pics(cur,view.k);if(!a.length){$('view').close();return}
+  view.n=n=Math.max(0,Math.min(n,a.length-1));const p=a[n];
+  $('vn').textContent=`${n+1} of ${a.length}`;$('vp').disabled=!n;$('vx').disabled=n===a.length-1;$('vf').hidden=!n;
+  $('vc').value=p.c||'';$('vs').className='';$('vd').textContent='Delete photo';delete $('vd').dataset.sure;
+  $('vi').removeAttribute('src');$('vi').alt=p.c||'Photo';
+  const u=await urlOf(p.i).catch(()=>'');if(view?.n===n&&u)$('vi').src=u;else if(!u)$('vi').alt='This photo is not on this phone. Restore a backup to bring it back.';
+}
+$('vp').onclick=()=>look(view.n-1);$('vx').onclick=()=>look(view.n+1);$('vz').onclick=()=>$('view').close();
+$('vi').onclick=e=>{const s=$('vs'),q=$('vi').getBoundingClientRect(),x=(e.clientX-q.left)/q.width,y=(e.clientY-q.top)/q.height;s.classList.toggle('z');if(s.classList.contains('z')){s.scrollLeft=x*s.scrollWidth-s.clientWidth/2;s.scrollTop=y*s.scrollHeight-s.clientHeight/2}};
+$('vc').oninput=()=>setPics(cur,view.k,pics(cur,view.k).map((p,i)=>i===view.n?{...p,c:$('vc').value.trim()}:p));
+$('vf').onclick=()=>{const a=[...pics(cur,view.k)];a.unshift(...a.splice(view.n,1));setPics(cur,view.k,a);look(0)};
+$('vd').onclick=()=>{const b=$('vd');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}const a=[...pics(cur,view.k)],x=a.splice(view.n,1);setPics(cur,view.k,a);dropPics(x);look(view.n)};
+$('view').onkeydown=e=>{if(e.target.id==='vc')return;if(e.key==='ArrowLeft')look(view.n-1);if(e.key==='ArrowRight')look(view.n+1)};
+$('view').onclose=()=>{const k=view.k;view=null;paint(k);list()};
 const blank={notes:'',epic:'',cprs:'',w:'',t:'',c:'',d:'',at:0};
-function edit(id,ch){if(ch.gone)delete mine[id];else mine[id]={...blank,...mine[id],...ch,at:Date.now()};status(LS.set('cp-mine',mine)?'Saved on this phone.':'Not saved. Copy your notes before closing.')}
+let ready=null;
+function edit(id,ch){if(ch.gone){dropPics(Object.values(mine[id]?.g||{}).flat());delete mine[id]}else mine[id]={...blank,...mine[id],...ch,at:Date.now()};ready=null;status(LS.set('cp-mine',mine)?'Saved on this phone.':'Not saved. Copy your notes before closing.')}
 // Accept only the shapes this app writes, since a backup is outside text
 function clean(o){
   if(o?.app!=='consult-playbook'||!o.notes||typeof o.notes!=='object')throw 0;
@@ -538,15 +639,28 @@ function clean(o){
   for(const[id,m]of Object.entries(o.notes)){
     if(!m||typeof m!=='object'||m.gone||!(D.some(c=>c.id===id)||/^my-[a-z0-9]+$/.test(id)&&m.custom))continue;
     const n={...blank,at:+m.at||0};
-    for(const k in m)if(typeof m[k]==='string'&&(/^x-[a-z0-9]+$/.test(k)||['now','w','t','c','d','notes','epic','cprs'].includes(k)))n[k]=m[k];
+    for(const k in m)if(typeof m[k]==='string'&&(/^x-[a-z0-9]+$/.test(k)||['now','w','t','c','d','fig','notes','epic','cprs'].includes(k)))n[k]=m[k];
+    if(m.g&&typeof m.g==='object')for(const k in m.g)if((/^x-[a-z0-9]+$/.test(k)||SHORT[k])&&Array.isArray(m.g[k]))(n.g||={})[k]=m.g[k].filter(p=>/^p-[a-z0-9]+$/.test(p?.i)).map(p=>({i:p.i,c:String(p.c||'').slice(0,200)}));
+    if(Number.isInteger(m.sy)&&SYS[m.sy]||/^s-[a-z0-9]+$/.test(m.sy))n.sy=m.sy;
     if(m.custom){const s=+m.custom.s;n.custom={n:String(m.custom.n).slice(0,80),s:s>=0&&s<SYS.length?Math.floor(s):0}}
     if(Array.isArray(m.x))n.x=m.x.filter(x=>/^x-[a-z0-9]+$/.test(x?.i)).map(x=>({i:x.i,h:String(x.h).slice(0,60)}));
     out[id]=n;
   }
   return out;
 }
-function restore(t){
-  let b;try{b=clean(JSON.parse(t))}catch{$('bkm').textContent='That is not a playbook backup. Nothing was changed.';return}
+const b64=b=>new Promise((ok,no)=>{const r=new FileReader;r.onload=()=>ok(r.result.slice(r.result.indexOf(',')+1));r.onerror=no;r.readAsDataURL(new Blob([b]))});
+async function putPics(o){
+  let lost=0;if(!o||typeof o!=='object')return 0;
+  for(const[i,t]of Object.entries(o)){
+    if(!/^p-[a-z0-9]+$/.test(i)||typeof t!=='string')continue;
+    try{const s=atob(t),u=Uint8Array.from(s,c=>c.charCodeAt(0));if(u[0]!==255||u[1]!==216)continue;await pdb('readwrite',x=>x.put(u.buffer,i))}catch{lost++}
+  }
+  return lost;
+}
+async function restore(t){
+  let b,raw,lost=0;try{raw=JSON.parse(t);b=clean(raw)}catch{$('bkm').textContent='That is not a playbook backup. Nothing was changed.';return}
+  $('bkm').textContent='Restoring…';lost=await putPics(raw.imgs);
+  for(const s of okSys(raw.sys))if(!mySys.some(x=>x.i===s.i))mySys.push(s);LS.set('cp-sys',mySys);
   let n=0;const next={...mine};
   for(const[id,r]of Object.entries(b)){
     const l=next[id];n++;
@@ -554,28 +668,43 @@ function restore(t){
     if(l.at===r.at)continue;
     const m={...l};for(const k of new Set([...keys(l),...keys(r)])){const a=l[k]||'',v=r[k]||'';if(v&&a!==v)m[k]=uniq([...split(a),...split(v)]).join('\n')||a||v}
     if(r.x)m.x=[...(l.x||[]),...r.x.filter(y=>!(l.x||[]).some(z=>z.i===y.i))];
+    if(r.g){m.g={...l.g};for(const k in r.g)m.g[k]=[...(m.g[k]||[]),...r.g[k].filter(p=>!(m.g[k]||[]).some(q=>q.i===p.i))]}
+    if(m.sy==null&&r.sy!=null)m.sy=r.sy;
     next[id]=m;
   }
   if(!LS.set('cp-mine',next)){$('bkm').textContent='This phone would not save the backup. Nothing was changed.';return}
-  mine=next;$('rs').hidden=true;$('rt').value='';list();if(cur)show(cur);
-  $('bkm').textContent=`Restored ${n} condition${n===1?'':'s'}. Existing notes were kept.`;
+  mine=next;$('rs').hidden=true;$('rt').value='';freeUrls();tabs();list();if(cur){const o=document.body.classList.contains('open');show(cur);document.body.classList.toggle('open',o)}
+  $('bkm').textContent=`Restored ${n} condition${n===1?'':'s'}. Existing notes were kept.${lost?` ${lost} photo${lost===1?'':'s'} did not fit on this phone.`:''}`;
 }
 function lastBk(){const d=LS.get('cp-bk',0);$('bkl').textContent='Last backup: '+(d?new Date(d).toLocaleDateString():'none yet')}
-$('bks').onclick=async()=>{
+async function makeBackup(){
   const d=new Date,name=`consult-playbook-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.txt`;
-  const f=new File([JSON.stringify({app:'consult-playbook',v:1,notes:mine})],name,{type:'text/plain'});
+  const P=[JSON.stringify({app:'consult-playbook',v:2,notes:mine,sys:mySys}).slice(0,-1)+',"imgs":{'];let first=1;
+  for(const p of Object.values(mine).flatMap(m=>Object.values(m.g||{}).flat())){const b=await pdb('readonly',s=>s.get(p.i));if(b){P.push((first?'':',')+`"${p.i}":"`,await b64(b),'"');first=0}}
+  P.push('}}');return new File(P,name,{type:'text/plain'});
+}
+$('bks').onclick=async()=>{
+  const b=$('bks');b.disabled=true;
   try{
+    if(!ready){$('bkm').textContent='Preparing your backup…';ready=await makeBackup()}
+    const f=ready;
     if(navigator.canShare?.({files:[f]})&&matchMedia('(pointer:coarse)').matches)await navigator.share({files:[f]});
-    else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-    LS.set('cp-bk',Date.now());lastBk();$('bkm').textContent='';
-  }catch(e){$('bkm').textContent=e.name==='AbortError'?'Backup cancelled.':'Could not save a backup. Use “Copy all my notes” instead.'}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+    ready=null;b.textContent='Save a backup';LS.set('cp-bk',Date.now());lastBk();$('bkm').textContent='';
+  }catch(e){
+    // Packing photos can outlast the tap that iOS needs to open the share sheet, so ask for one more
+    if(e?.name==='NotAllowedError'&&ready){b.textContent='Backup ready. Tap to save it';$('bkm').textContent=''}
+    else{ready=null;b.textContent='Save a backup';$('bkm').textContent=e?.name==='AbortError'?'Backup cancelled.':'Could not save a backup. Use “Copy all my notes” instead.'}
+  }
+  b.disabled=false;
 };
 $('bkr').onclick=()=>{$('rs').hidden=!$('rs').hidden};
 $('rf').onchange=async e=>{const f=e.target.files[0];if(f)restore(await f.text());e.target.value=''};
 $('rg').onclick=()=>restore($('rt').value);
 async function copy(t,b){const o=b.textContent;let ok=1;try{await navigator.clipboard.writeText(t)}catch{ok=0}b.textContent=ok?'Copied':'Copy blocked';setTimeout(()=>b.textContent=o,1100)}
 
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=+b.dataset.t;LS.set('cp-tab',tab);$('q').value='';tabs();document.body.classList.remove('open');list();scrollTo(0,0)};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('newsys' in b.dataset){sysForm();return}$('sysf').hidden=true;pickTab(sysVal(b.dataset.t))};
+function pickTab(t){tab=t;LS.set('cp-tab',tab);$('q').value='';tabs();document.body.classList.remove('open');list();scrollTo(0,0)};
 $('q').oninput=()=>{document.body.classList.remove('open');list()};
 $('rows').onclick=e=>{const b=e.target.closest('[data-c]');if(b){if(location.hash==='#'+b.dataset.c)show(b.dataset.c);else location.hash=b.dataset.c;scrollTo(0,0)}};
 $('item').onclick=e=>{
@@ -587,12 +716,14 @@ $('item').onclick=e=>{
   else if(has('pal'))document.querySelectorAll('.bar [data-row]').forEach(x=>{const on=x.dataset.row===d.pal&&x.hidden;x.hidden=!on;document.querySelector(`[data-pal=${x.dataset.row}]`).setAttribute('aria-expanded',on)});
   else if(has('edit'))start(k);
   else if(has('add'))start(k,1);
+  else if(has('photo')){aim={id:cur,k};$('pick').click()}
+  else if(d.ph){view={k};$('view').showModal();look(pics(cur,k).findIndex(p=>p.i===d.ph))}
   else if(has('done')){stop();const r=$('s-'+k).getBoundingClientRect();if(r.top<0)$('s-'+k).scrollIntoView()}
   else if(has('new')){const v=rows().map(read);if(v.at(-1)?.trim())v.push('');draw(v,v.length-1)}
   else if(has('rm')||has('up')){const v=rows().map(read),i=rows().indexOf(b.parentNode.querySelector('[contenteditable]'));if(has('up')){if(!i)return;[v[i-1],v[i]]=[v[i],v[i-1]]}else v.splice(i,1);mark();draw(v);store()}
   else if(has('undo')){if(hist.length){draw(hist.pop().split('\n'));store()}}
   else if(has('reset')){mark();draw(orig(C(),k));store()}
-  else if(has('dropsec')){if(!d.sure){d.sure=1;b.textContent='Tap again to delete it';return}editing=null;edit(cur,{x:mine[cur].x.filter(x=>x.i!==k),[k]:''});show(cur)}
+  else if(has('dropsec')){if(!d.sure){d.sure=1;b.textContent='Tap again to delete it';return}editing=null;dropPics(pics(cur,k));edit(cur,{x:mine[cur].x.filter(x=>x.i!==k),[k]:'',g:{...mine[cur].g,[k]:[]}});show(cur)}
   else if(has('clr')){delete ticks[cur];LS.set('cp-ticks',ticks);paint('w')}
   else if(has('fill')){save(k,C().o.join('\n'));paint(k);list()}
   else if(d.copy)copy(d.copy,b.querySelector('i'));
@@ -616,12 +747,12 @@ function breakAt(el,parts){
 $('item').addEventListener('beforeinput',e=>{const el=e.target.closest('#ed [contenteditable]');if(el&&/^insert(Paragraph|LineBreak)$/.test(e.inputType)){e.preventDefault();if(plain(read(el)).trim())breakAt(el,['',''])}});
 $('item').addEventListener('paste',e=>{const el=e.target.closest('#ed [contenteditable]');if(!el)return;e.preventDefault();const t=plain(e.clipboardData.getData('text/plain')).split(/\r?\n/).filter(x=>x.trim());if(t.length===1)document.execCommand('insertText',false,t[0]);else if(t.length)breakAt(el,t.map(bare))});
 $('item').addEventListener('keydown',e=>{const el=e.target.closest('#ed [contenteditable]');if(e.key==='Backspace'&&el&&!plain(read(el)).trim()&&rows().length>1){e.preventDefault();const i=rows().indexOf(el),v=rows().map(read);v.splice(i,1);mark();draw(v,Math.max(i-1,0));store()}});
-$('item').addEventListener('change',e=>{const t=e.target;if('tick' in t.dataset){const o=orig(C(),'w')||[],s=new Set((ticks[cur]||[]).map(x=>typeof x==='number'?o[x]:x));t.checked?s.add(t.dataset.tick):s.delete(t.dataset.tick);ticks[cur]=[...s];LS.set('cp-ticks',ticks)}});
+$('item').addEventListener('change',e=>{const t=e.target;if(t.id==='csys'){if(t.value!==''){edit(cur,{sy:sysVal(t.value)});t.querySelector('option[value=""]')?.remove();list()}return}if('tick' in t.dataset){const o=orig(C(),'w')||[],s=new Set((ticks[cur]||[]).map(x=>typeof x==='number'?o[x]:x));t.checked?s.add(t.dataset.tick):s.delete(t.dataset.tick);ticks[cur]=[...s];LS.set('cp-ticks',ticks)}});
 $('item').addEventListener('submit',e=>{e.preventDefault();const n=$('newh').value.trim();if(!n){$('newh').focus();return}const i='x-'+Date.now().toString(36);if(editing)stop();edit(cur,{x:[...((mine[cur]||{}).x||[]),{i,h:n}]});show(cur);$('s-'+i).scrollIntoView();start(i,1)});
-$('adds').innerHTML=SYS.map((s,i)=>`<option value="${i}">${s}</option>`).join('');
-$('addb').onclick=()=>{$('add').hidden=!$('add').hidden;if(!$('add').hidden){$('adds').value=Math.max(tab,0);$('addn').value=$('q').value;$('addn').focus()}};
-$('add').onsubmit=e=>{e.preventDefault();const n=$('addn').value.trim();if(!n)return;const id='my-'+Date.now().toString(36);edit(id,{custom:{n,s:+$('adds').value}});$('add').hidden=true;$('q').value='';location.hash=id;scrollTo(0,0)};
-$('exp').onclick=e=>{const t=all().filter(c=>c.custom||has(c.id)).map(c=>{const m=mine[c.id]||{};return[c.n,...secs(c).map(([k,h])=>m[k]?h+':\n'+split(m[k]).map(x=>'- '+plain(x)).join('\n'):'').filter(Boolean)].join('\n')}).join('\n\n----\n\n');copy(t||'No notes yet',e.target)};
+fillSys();
+$('addb').onclick=()=>{$('add').hidden=!$('add').hidden;if(!$('add').hidden){$('adds').value=tab===-1?0:tab;$('addn').value=$('q').value;$('addn').focus()}};
+$('add').onsubmit=e=>{e.preventDefault();const n=$('addn').value.trim();if(!n)return;const id='my-'+Date.now().toString(36);edit(id,{custom:{n,s:0},sy:sysVal($('adds').value)});$('add').hidden=true;$('q').value='';location.hash=id;scrollTo(0,0)};
+$('exp').onclick=e=>{const t=all().filter(c=>c.custom||has(c.id)).map(c=>{const m=mine[c.id]||{};return[c.n,...secs(c).map(([k,h])=>{const a=[...split(m[k]).map(x=>'- '+plain(x)),...pics(c.id,k).map(p=>'- [Photo] '+(p.c||'no caption'))];return a.length?h+':\n'+a.join('\n'):''}).filter(Boolean)].join('\n')}).join('\n\n----\n\n');copy(t||'No notes yet',e.target)};
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 tabs();show(location.hash.slice(1));
 if(!cur&&!location.hash&&matchMedia('(min-width:900px)').matches)show('hfref');
@@ -630,9 +761,9 @@ navigator.storage?.persist?.().catch(()=>{});
 $('upb').onclick=()=>location.reload();
 if('serviceWorker'in navigator){
   navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='new')$('up').hidden=false});
-  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>status('Ready to use offline. Notes are saved on this phone. Version 2.')).catch(()=>status('Offline use is not set up yet. Open this once with a connection.'));
-  const look=()=>navigator.serviceWorker.ready.then(g=>g.active?.postMessage('check'));
-  look();document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>status('Ready to use offline. Notes are saved on this phone. Version 3.')).catch(()=>status('Offline use is not set up yet. Open this once with a connection.'));
+  const poll=()=>navigator.serviceWorker.ready.then(g=>g.active?.postMessage('check'));
+  poll();document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
 }else status('This browser cannot keep the app offline.');
 }
 </script></body></html>
